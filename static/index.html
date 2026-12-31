@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campaign Editor · Кампании и офферы Keitaro</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/shares.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <img src="/static/favicon.svg" alt="" width="30" height="30">
+    <div>
+      <h1>Campaign Editor</h1>
+      <p class="muted">Кампании и офферы Keitaro</p>
+    </div>
+    <span class="grow"></span>
+    <span class="where" id="where"></span>
+    <button type="button" class="btn" id="btn-leave" hidden>Сменить подключение</button>
+    <button type="button" class="btn" id="btn-theme">Тема</button>
+  </header>
+
+  <main id="connect" class="connect card" hidden>
+    <h2>Подключить Keitaro</h2>
+    <p class="note t-warn"><b>Нужен API-ключ, а не логин.</b> Логин и пароль от админки программам не подходят.</p>
+    <ol>
+      <li>Откройте админку Keitaro под своим именем.</li>
+      <li>Зайдите в профиль, раздел <b>API-ключи</b>. В старых версиях: «Обслуживание» → «Пользователи».</li>
+      <li>Создайте ключ, скопируйте его и вставьте сюда.</li>
+    </ol>
+    <form id="connect-form">
+      <label class="field">Адрес трекера <small>можно вместе с /admin, лишнее уберём</small>
+        <input id="c-url" placeholder="https://tracker.example.com" autocomplete="off" spellcheck="false" required maxlength="300"></label>
+      <label class="field">API-ключ
+        <input id="c-key" type="password" autocomplete="off" spellcheck="false" required maxlength="500"></label>
+      <p class="muted">Ключ хранится зашифрованным на этом компьютере и отправляется только на этот адрес.</p>
+      <div id="connect-report" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn btn-primary" id="c-go">Подключить</button>
+        <button type="button" class="btn" id="c-training">Попробовать на учебном Keitaro</button>
+      </div>
+    </form>
+  </main>
+
+  <main id="work" class="work" hidden>
+    <section class="card side" aria-label="Кампании">
+      <div class="side-tools">
+        <button type="button" class="btn btn-primary" id="btn-new">Новая кампания</button>
+        <input id="search" type="search" placeholder="Название или ID" aria-label="Поиск кампании" autocomplete="off">
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+    <section class="content" id="content" aria-live="polite"></section>
+  </main>
+
+  <dialog id="dialog" aria-labelledby="new-title">
+    <form id="new-form">
+      <div class="head"><h2 id="new-title">Новая кампания</h2><button type="button" class="btn btn-small" id="new-close" aria-label="Закрыть">✕</button></div>
+      <label class="field">Название <input id="n-name" required maxlength="200" autocomplete="off"></label>
+      <label class="field">Оффер <input id="n-offer" list="offers" required placeholder="Название или ID" autocomplete="off"></label>
+      <label class="field">Страны <small>коды через запятую, пусто: все страны</small><input id="n-geo" placeholder="DE, AT" autocomplete="off"></label>
+      <p class="muted" id="n-geo-names"></p>
+      <label class="field">Куда отправить остальные страны <small>ссылка, необязательно</small><input id="n-else" type="url" placeholder="https://" maxlength="2000" autocomplete="off"></label>
+      <label class="field">Название потока <input id="n-flow" value="Основной" required maxlength="200" autocomplete="off"></label>
+      <div id="new-report" aria-live="polite"></div>
+      <div class="actions end"><button class="btn btn-primary" id="n-go">Создать</button></div>
+    </form>
+  </dialog>
+
+  <datalist id="offers"></datalist>
+  <div class="toasts" id="toasts" role="status"></div>
+</body>
+</html>

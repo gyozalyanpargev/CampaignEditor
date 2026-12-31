@@ -1,0 +1,38 @@
+# Дополнительный вариант запуска: docker compose up --build. Основной (без Docker) описан в README.md.
+name: campaigneditor
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: campaigneditor
+      POSTGRES_PASSWORD: campaigneditor
+      POSTGRES_DB: campaigneditor
+    ports:
+      # Только с этого компьютера. 5436, чтобы не мешать уже установленному PostgreSQL.
+      - "127.0.0.1:5436:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campaigneditor -d campaigneditor"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://campaigneditor:campaigneditor@db:5432/campaigneditor
+      EDITOR_KEY_FILE: /secret/secret.key
+    volumes: ["secret:/secret"]
+    ports:
+      - "127.0.0.1:8088:8088"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  secret:
+  pgdata:
